@@ -366,9 +366,6 @@ if (DEFAULT_MODEL_SELECT) {
     });
 }
 
-// Boot: learn whether this server needs an API key, then load models with it.
-void initServerConfig().finally(() => loadModels());
-
 // Initialize pipeline explanation on the starting tab
 updatePipelineExplainer('researchPane');
 
@@ -674,6 +671,9 @@ function resetDraftTabBadge() {
 
 const API_KEY_STORAGE = 'editorial:apiKey';
 let serverRequiresApiKey = false;
+
+// Boot: learn whether this server needs an API key, then load models with it.
+void initServerConfig().finally(() => loadModels());
 
 function apiKeyValue() {
     return (apiKeyInput?.value || sessionStorage.getItem(API_KEY_STORAGE) || '').trim();

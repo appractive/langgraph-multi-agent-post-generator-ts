@@ -188,7 +188,7 @@ textarea.input-text { width: 100%; height: 120px; font-family: monospace; resize
 .prose blockquote { border-left: 4px solid var(--border-color); padding-left: 1rem; color: var(--text-muted); font-style: italic; margin-bottom: 1.25rem; }
 
 /* Misc Elements */
-.badge { display: inline-flex; items-center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; border: 1px solid; }
+.badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; border: 1px solid; }
 .badge-emerald { background: var(--emerald-bg); color: var(--emerald-text); border-color: var(--emerald-border); }
 .error-alert { background: var(--red-bg); border: 1px solid var(--red-border); border-radius: 1rem; padding: 1rem; display: flex; gap: 0.75rem; margin-bottom: 1.5rem; }
 

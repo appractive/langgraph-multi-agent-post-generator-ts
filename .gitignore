@@ -36,3 +36,8 @@ Desktop.ini
 # Local SQLite state (checkpoints + run budget) and eval output
 /data/
 /evals/report.json
+
+# Local Tool Guardian audit log
+/.github/logs/copilot/tool-guardian/
+
+.github/logs/

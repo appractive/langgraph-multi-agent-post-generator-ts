@@ -141,6 +141,8 @@ npm run eval        # run the golden corpus against the real pipeline
 
 `npm test` is hermetic: it stubs auth, uses in-memory state, and never calls OpenAI.
 
+For UI tests, run `npx playwright install chromium` once after `npm ci` (on Linux CI, use `npx playwright install --with-deps chromium`). Then run `npm run test:browser`. Vitest Browser Mode runs `tests/browser/**/*.browser.js` in headless Chromium through Playwright. The configuration-panel test uses the real client with mocked API responses; no Express server or API key is needed.
+
 `npm run eval` needs `OPENAI_API_KEY` and runs the cases in `evals/cases.json` through the full graph, asserting deterministic properties rather than trusting a model's self-report:
 
 - every `[n]` citation resolves to a real source;
@@ -161,6 +163,7 @@ Unit tests for the checks themselves live in `tests/eval-checks.test.ts`, so the
 | `npm run dev` | Run the TypeScript server for local development |
 | `npm run build` | Compile TypeScript into `dist/` |
 | `npm start` | Run the compiled server; build first |
-| `npm test` | Run the test suite (hermetic, no API calls) |
+| `npm test` | Run the Node.js suite (hermetic, no API calls) |
+| `npm run test:browser` | Run the browser UI suite in Chromium |
 | `npm run typecheck` | Type-check sources, tests, and evals |
 | `npm run eval` | Run the eval corpus against the real pipeline |
