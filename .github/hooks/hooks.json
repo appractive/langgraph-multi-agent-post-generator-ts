@@ -3,24 +3,39 @@
   "hooks": {
     "sessionStart": [{
       "type": "command",
-      "bash": "bash .github/hooks/session-logger/log-session-start.sh",
-      "powershell": ".\\.github\\hooks\\session-logger\\log-event.ps1 sessionStart",
+      "powershell": ".\\.github\\hooks\\session-observability\\log-event.ps1 sessionStart",
       "cwd": ".",
       "timeoutSec": 5
     }],
     "sessionEnd": [{
       "type": "command",
-      "bash": "bash .github/hooks/session-logger/log-session-end.sh",
-      "powershell": ".\\.github\\hooks\\session-logger\\log-event.ps1 sessionEnd",
+      "powershell": ".\\.github\\hooks\\session-observability\\log-event.ps1 sessionEnd",
       "cwd": ".",
       "timeoutSec": 5
     }],
     "userPromptSubmitted": [{
       "type": "command",
-      "bash": "bash .github/hooks/session-logger/log-prompt.sh",
-      "powershell": ".\\.github\\hooks\\session-logger\\log-event.ps1 userPromptSubmitted",
+      "powershell": ".\\.github\\hooks\\session-observability\\log-event.ps1 userPromptSubmitted",
       "cwd": ".",
       "env": { "LOG_LEVEL": "INFO" },
+      "timeoutSec": 5
+    }],
+    "preToolUse": [{
+      "type": "command",
+      "powershell": ".\\.github\\hooks\\session-observability\\log-event.ps1 preToolUse",
+      "cwd": ".",
+      "timeoutSec": 5
+    }],
+    "postToolUse": [{
+      "type": "command",
+      "powershell": ".\\.github\\hooks\\session-observability\\log-event.ps1 postToolUse",
+      "cwd": ".",
+      "timeoutSec": 5
+    }],
+    "errorOccurred": [{
+      "type": "command",
+      "powershell": ".\\.github\\hooks\\session-observability\\log-event.ps1 errorOccurred",
+      "cwd": ".",
       "timeoutSec": 5
     }]
   }
