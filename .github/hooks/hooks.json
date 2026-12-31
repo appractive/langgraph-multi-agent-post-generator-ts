@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [{
+      "type": "command",
+      "bash": "bash .github/hooks/session-logger/log-session-start.sh",
+      "powershell": ".\\.github\\hooks\\session-logger\\log-event.ps1 sessionStart",
+      "cwd": ".",
+      "timeoutSec": 5
+    }],
+    "sessionEnd": [{
+      "type": "command",
+      "bash": "bash .github/hooks/session-logger/log-session-end.sh",
+      "powershell": ".\\.github\\hooks\\session-logger\\log-event.ps1 sessionEnd",
+      "cwd": ".",
+      "timeoutSec": 5
+    }],
+    "userPromptSubmitted": [{
+      "type": "command",
+      "bash": "bash .github/hooks/session-logger/log-prompt.sh",
+      "powershell": ".\\.github\\hooks\\session-logger\\log-event.ps1 userPromptSubmitted",
+      "cwd": ".",
+      "env": { "LOG_LEVEL": "INFO" },
+      "timeoutSec": 5
+    }]
+  }
+}
