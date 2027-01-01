@@ -5,7 +5,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-if ($env:SKIP_LOGGING -ceq 'true') { return }
+if ($env:SKIP_LOGGING -ceq 'true' -and $EventName -ne 'preToolUse') { return }
 
 function Read-HookPayload {
     try {
@@ -165,7 +165,7 @@ function Write-JsonLogLine {
 $root = (Get-Location).ProviderPath
 $directory = Join-Path $root 'logs\copilot'
 $payload = Read-HookPayload
-$timestamp = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture)
+$timestamp = [DateTimeOffset]::Now.ToString('yyyy-MM-ddTHH:mm:sszzz', [Globalization.CultureInfo]::InvariantCulture)
 $sessionId = Get-PropValue -Object $payload -Names @('sessionId', 'session_id')
 
 $record = [ordered]@{
@@ -206,23 +206,33 @@ switch ($EventName) {
         $toolArgs = Get-PropValue -Object $payload -Names @('toolArgs', 'tool_args', 'arguments', 'input')
         $argsText = ConvertTo-ArgsText -ToolArgs $toolArgs
         $triggeredRules = Get-GuardrailMatches -ToolName $toolName -ArgsText $argsText
-        foreach ($rule in $triggeredRules) {
-            $warnRecord = [ordered]@{
-                timestamp = $timestamp
-                event = 'preToolUse'
-                level = 'WARN'
-                severity = 'HIGH'
-                action = 'warn-only'
-                rule = $rule
+        if ($triggeredRules.Count -gt 0) {
+            if ($env:SKIP_LOGGING -cne 'true') {
+                foreach ($rule in $triggeredRules) {
+                    $denyRecord = [ordered]@{
+                        timestamp = $timestamp
+                        event = 'preToolUse'
+                        level = 'WARN'
+                        severity = 'HIGH'
+                        action = 'deny'
+                        rule = $rule
+                    }
+                    if (-not [string]::IsNullOrWhiteSpace([string]$sessionId)) {
+                        $denyRecord.sessionId = [string]$sessionId
+                    }
+                    if (-not [string]::IsNullOrWhiteSpace($toolName)) {
+                        $denyRecord.toolName = $toolName
+                    }
+                    $denyRecord.targetPreview = Format-Preview -Text $argsText -MaxLength 160
+                    Write-JsonLogLine -Directory $directory -FileName 'guardrails.log' -Record $denyRecord
+                }
             }
-            if (-not [string]::IsNullOrWhiteSpace([string]$sessionId)) {
-                $warnRecord.sessionId = [string]$sessionId
+
+            $decision = [ordered]@{
+                permissionDecision = 'deny'
+                permissionDecisionReason = "Blocked by preToolUse guardrail ($($triggeredRules -join ', '))."
             }
-            if (-not [string]::IsNullOrWhiteSpace($toolName)) {
-                $warnRecord.toolName = $toolName
-            }
-            $warnRecord.targetPreview = Format-Preview -Text $argsText -MaxLength 160
-            Write-JsonLogLine -Directory $directory -FileName 'guardrails.log' -Record $warnRecord
+            Write-Output (ConvertTo-Json -InputObject $decision -Compress)
         }
     }
     'postToolUse' {

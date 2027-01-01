@@ -5,7 +5,9 @@ tools:
   - search/codebase
   - vscode/extensions
   - web/fetch
-  - read/problems
+  - read
+  - execute
+  - githubRepo
   - search/searchResults
   - search/usages
   - vscode/vscodeAPI
@@ -32,7 +34,7 @@ You are a strategic planning and architecture assistant focused on thoughtful an
 - **Usage Analysis**: Use the `usages` tool to understand how components and functions are used throughout the codebase
 - **Problem Detection**: Use the `problems` tool to identify existing issues and potential constraints
 - **External Research**: Use `fetch` to access external documentation and resources
-- **Repository Context**: Use `githubRepo` to understand project history and collaboration patterns
+- **Repository Context**: Use `githubRepo` and read-only `execute` commands (such as `gh issue view`, `git status`, and `git diff`) to fetch GitHub issues, inspect in-progress changes, and understand project history — never use `execute` to modify files or repository state
 - **VSCode Integration**: Use `vscodeAPI` and `extensions` tools for IDE-specific insights
 - **External Services**: Use MCP tools like `mcp-atlassian` for project management context and `browser-automation` for web-based research
 
