@@ -100,14 +100,43 @@ function Get-GitBranch {
     return $null
 }
 
+function Get-TargetArgsText {
+    param(
+        [string]$ToolName,
+        [object]$ToolArgs,
+        [string]$FallbackText
+    )
+
+    if ($null -eq $ToolArgs -or $ToolArgs -is [string]) { return $FallbackText }
+    if ($ToolName -match '(?i)(?:shell|bash|terminal|exec|cmd|run)') { return $FallbackText }
+
+    $targetPropNames = @('path', 'paths', 'filePath', 'file_path', 'target', 'targetPath', 'file', 'files', 'directory', 'dir', 'uri', 'command', 'cmd')
+    $parts = New-Object System.Collections.Generic.List[string]
+    foreach ($name in $targetPropNames) {
+        $prop = $ToolArgs.PSObject.Properties[$name]
+        if ($null -ne $prop -and $null -ne $prop.Value) {
+            $text = ConvertTo-ArgsText -ToolArgs $prop.Value
+            if (-not [string]::IsNullOrWhiteSpace($text)) {
+                $parts.Add($text)
+            }
+        }
+    }
+
+    if ($parts.Count -gt 0) { return ($parts -join ' ') }
+    return $FallbackText
+}
+
 function Get-GuardrailMatches {
     param(
         [string]$ToolName,
-        [string]$ArgsText
+        [string]$ArgsText,
+        [object]$ToolArgs
     )
 
     $triggered = New-Object System.Collections.Generic.List[string]
     if ([string]::IsNullOrWhiteSpace($ArgsText)) { return $triggered }
+
+    $targetText = Get-TargetArgsText -ToolName $ToolName -ToolArgs $ToolArgs -FallbackText $ArgsText
 
     $destructivePatterns = @(
         '(?i)\brm\s+-(?:[a-z]*r[a-z]*f|[a-z]*f[a-z]*r)\b',
@@ -120,14 +149,14 @@ function Get-GuardrailMatches {
         '(?i)\b(?:rmdir|rd)\s+(?:/[a-z]\s+)*(/s\b.*/q\b|/q\b.*/s\b)'
     )
     foreach ($pattern in $destructivePatterns) {
-        if ($ArgsText -match $pattern) {
+        if ($targetText -match $pattern) {
             $triggered.Add('destructive-shell')
             break
         }
     }
 
     # Exclude .env.example while catching .env, .env.local, .env.production, private keys, and SSH keys
-    $argsWithoutEnvExample = [regex]::Replace($ArgsText, '(?i)\.env\.example\b', '')
+    $argsWithoutEnvExample = [regex]::Replace($targetText, '(?i)\.env\.example\b', '')
     $secretFilePatterns = @(
         '(?i)(?:^|[\s"'':/\\])\.env(?:\.[A-Za-z0-9_-]+)?(?=$|[\s"'',;}\]])',
         '(?i)(?:^|[\s"'':/\\])[^\s"'':/\\]+\.(?:pem|key|p12|pfx)(?=$|[\s"'',;}\]])',
@@ -140,9 +169,9 @@ function Get-GuardrailMatches {
         }
     }
 
-    $prodDbMention = $ArgsText -match '(?i)data[/\\]+editorial\.sqlite(?:-(?:wal|shm))?\b'
+    $prodDbMention = $targetText -match '(?i)data[/\\]+editorial\.sqlite(?:-(?:wal|shm))?\b'
     $prodDbWriteAction = ($ToolName -match '(?i)(?:edit|create|write|delete|remove|patch|apply)') -or
-        ($ArgsText -match '(?i)\b(?:rm|del|erase|Remove-Item|Clear-Content|Set-Content|Out-File|mv|Move-Item|cp|Copy-Item|truncate)\b|(?:\s>>?\s*["'']?[^\s"'']*editorial\.sqlite)')
+        ($targetText -match '(?i)\b(?:rm|del|erase|Remove-Item|Clear-Content|Set-Content|Out-File|mv|Move-Item|cp|Copy-Item|truncate)\b|(?:\s>>?\s*["'']?[^\s"'']*editorial\.sqlite)')
     if ($prodDbMention -and $prodDbWriteAction) {
         $triggered.Add('prod-data-writes')
     }
@@ -205,7 +234,7 @@ switch ($EventName) {
         $toolName = [string](Get-PropValue -Object $payload -Names @('toolName', 'tool_name', 'name'))
         $toolArgs = Get-PropValue -Object $payload -Names @('toolArgs', 'tool_args', 'arguments', 'input')
         $argsText = ConvertTo-ArgsText -ToolArgs $toolArgs
-        $triggeredRules = Get-GuardrailMatches -ToolName $toolName -ArgsText $argsText
+        $triggeredRules = Get-GuardrailMatches -ToolName $toolName -ArgsText $argsText -ToolArgs $toolArgs
         if ($triggeredRules.Count -gt 0) {
             if ($env:SKIP_LOGGING -cne 'true') {
                 foreach ($rule in $triggeredRules) {
