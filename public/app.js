@@ -132,27 +132,39 @@ function updatePipelineExplainer(targetPaneId) {
     if (descEl) descEl.textContent = explainer.desc;
 }
 
+function activateTab(targetTab, { focus = false } = {}) {
+    if (!targetTab) return;
+    const targetPaneId = targetTab.getAttribute('data-target');
+
+    tabBtns.forEach(btn => {
+        const isActive = btn === targetTab;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.setAttribute('tabindex', isActive ? '0' : '-1');
+    });
+
+    tabPanes.forEach(pane => {
+        pane.classList.toggle('hidden', pane.id !== targetPaneId);
+    });
+
+    updatePipelineExplainer(targetPaneId);
+    if (focus) {
+        targetTab.focus();
+    }
+}
+
 function activateTabForStep(stepKey) {
     const targetPane = TAB_MAP[stepKey];
     if (!targetPane) return;
-    
-    tabBtns.forEach(b => b.classList.remove('active'));
-    tabPanes.forEach(p => p.classList.add('hidden'));
-    
+
     const btn = document.querySelector(`.tab-btn[data-target="${targetPane}"]`);
-    if (btn) btn.classList.add('active');
-    document.getElementById(targetPane).classList.remove('hidden');
-    updatePipelineExplainer(targetPane);
+    activateTab(btn);
 }
 
 // Switch to the Final tab (used when pipeline completes after HITL approval)
 function activateFinalTab() {
-    tabBtns.forEach(b => b.classList.remove('active'));
-    tabPanes.forEach(p => p.classList.add('hidden'));
     const btn = document.querySelector('.tab-btn[data-target="finalPane"]');
-    if (btn) btn.classList.add('active');
-    finalPane.classList.remove('hidden');
-    updatePipelineExplainer('finalPane');
+    activateTab(btn);
 }
 
 function renderCopyArticleButton() {
@@ -378,18 +390,23 @@ if (webSearchCheck) {
 }
 updateConfigPreview();
 
-tabBtns.forEach(btn => {
+const TAB_NAV_MAP = {
+    ArrowRight: (index, total) => (index + 1) % total,
+    ArrowLeft: (index, total) => (index - 1 + total) % total,
+    Home: () => 0,
+    End: (_index, total) => total - 1
+};
+
+tabBtns.forEach((btn, index) => {
     btn.addEventListener('click', (e) => {
-        const targetBtn = e.currentTarget;
-        tabBtns.forEach(b => b.classList.remove('active'));
-        targetBtn.classList.add('active');
+        activateTab(e.currentTarget);
+    });
 
-        const targetPaneId = targetBtn.getAttribute('data-target');
-        tabPanes.forEach(p => p.classList.add('hidden'));
-        const paneEl = document.getElementById(targetPaneId);
-        if (paneEl) paneEl.classList.remove('hidden');
-
-        updatePipelineExplainer(targetPaneId);
+    btn.addEventListener('keydown', (e) => {
+        const resolver = TAB_NAV_MAP[e['key']];
+        if (!resolver || tabBtns.length === 0) return;
+        e.preventDefault();
+        activateTab(tabBtns[resolver(index, tabBtns.length)], { focus: true });
     });
 });
 

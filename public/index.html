@@ -192,28 +192,28 @@ A book, report, or citation title"></textarea>
     <!-- ─── Output / Results Section (Shown from the beginning) ─── -->
     <div id="resultArea" class="card no-padding" role="region" aria-label="Article workspace">
         <!-- Tab Bar (Larger tabs with current selected model) -->
-        <div class="tabs-header">
-            <button class="tab-btn active" data-target="researchPane" data-step="researcher">
+        <div class="tabs-header" role="tablist" aria-label="Pipeline stages" aria-orientation="horizontal">
+            <button type="button" id="tab-researchPane" class="tab-btn active" role="tab" aria-controls="researchPane" aria-selected="true" tabindex="0" data-target="researchPane" data-step="researcher">
                 <span class="tab-icon">🔬</span>
                 <span class="tab-label">Research</span>
                 <span class="tab-model-pill" id="tab-model-researcher">gpt-4.1-mini</span>
             </button>
-            <button class="tab-btn" data-target="outlinePane" data-step="planner">
+            <button type="button" id="tab-outlinePane" class="tab-btn" role="tab" aria-controls="outlinePane" aria-selected="false" tabindex="-1" data-target="outlinePane" data-step="planner">
                 <span class="tab-icon">📋</span>
                 <span class="tab-label">Outline</span>
                 <span class="tab-model-pill" id="tab-model-planner">gpt-4o-mini</span>
             </button>
-            <button class="tab-btn" data-target="draftPane" data-step="writer">
+            <button type="button" id="tab-draftPane" class="tab-btn" role="tab" aria-controls="draftPane" aria-selected="false" tabindex="-1" data-target="draftPane" data-step="writer">
                 <span class="tab-icon">✍️</span>
                 <span class="tab-label">Draft</span>
                 <span class="tab-model-pill" id="tab-model-writer">gpt-4.1</span>
             </button>
-            <button class="tab-btn" data-target="reviewPane" data-step="reviewer">
+            <button type="button" id="tab-reviewPane" class="tab-btn" role="tab" aria-controls="reviewPane" aria-selected="false" tabindex="-1" data-target="reviewPane" data-step="reviewer">
                 <span class="tab-icon">🔍</span>
                 <span class="tab-label">Review</span>
                 <span class="tab-model-pill" id="tab-model-reviewer">gpt-4o</span>
             </button>
-            <button class="tab-btn" data-target="finalPane">
+            <button type="button" id="tab-finalPane" class="tab-btn" role="tab" aria-controls="finalPane" aria-selected="false" tabindex="-1" data-target="finalPane">
                 <span class="tab-icon">✨</span>
                 <span class="tab-label">Final</span>
                 <span class="tab-model-pill pill-final">Ready</span>
@@ -236,7 +236,7 @@ A book, report, or citation title"></textarea>
             <!-- Tab Content -->
             <div class="tab-content">
                 <!-- ── Research Tab ── -->
-                <div id="researchPane" class="tab-pane prose">
+                <div id="researchPane" class="tab-pane prose" role="tabpanel" aria-labelledby="tab-researchPane">
                     <div class="stage-placeholder">
                         <div class="placeholder-icon">🔬</div>
                         <h4>Researcher Agent Pipeline</h4>
@@ -246,7 +246,7 @@ A book, report, or citation title"></textarea>
                 </div>
 
                 <!-- ── Outline Tab ── -->
-                <div id="outlinePane" class="tab-pane hidden">
+                <div id="outlinePane" class="tab-pane hidden" role="tabpanel" aria-labelledby="tab-outlinePane">
                     <div class="stage-placeholder">
                         <div class="placeholder-icon">📋</div>
                         <h4>Planner Agent Pipeline</h4>
@@ -256,7 +256,7 @@ A book, report, or citation title"></textarea>
                 </div>
 
                 <!-- ── Draft Tab ── -->
-                <div id="draftPane" class="tab-pane hidden prose">
+                <div id="draftPane" class="tab-pane hidden prose" role="tabpanel" aria-labelledby="tab-draftPane">
                     <div class="stage-placeholder">
                         <div class="placeholder-icon">✍️</div>
                         <h4>Writer Agent Pipeline</h4>
@@ -266,7 +266,7 @@ A book, report, or citation title"></textarea>
                 </div>
                 
                 <!-- ── Review Tab ── -->
-                <div id="reviewPane" class="tab-pane hidden">
+                <div id="reviewPane" class="tab-pane hidden" role="tabpanel" aria-labelledby="tab-reviewPane">
                     <div class="stage-placeholder">
                         <div class="placeholder-icon">🔍</div>
                         <h4>Reviewer Agent Pipeline</h4>
@@ -276,7 +276,7 @@ A book, report, or citation title"></textarea>
                 </div>
                 
                 <!-- ── Final Article Tab ── -->
-                <div id="finalPane" class="tab-pane hidden prose">
+                <div id="finalPane" class="tab-pane hidden prose" role="tabpanel" aria-labelledby="tab-finalPane">
                     <div class="stage-placeholder">
                         <div class="placeholder-icon">✨</div>
                         <h4>Final Published Article</h4>
