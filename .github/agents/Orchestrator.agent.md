@@ -70,7 +70,7 @@ If the user's request is small enough for one subagent, that's fine — but stil
 
 Start with the **`Plan` subagent**:
 
-> "Analyze the user's request: [FULL REQUEST]. Examine the codebase structure, understand the current state, and produce a detailed implementation plan. Break the work into discrete, ordered steps. For each step, specify: (1) what exactly needs to be done, (2) which files are involved, (3) dependencies on other steps, (4) acceptance criteria. Also propose a descriptive branch name (e.g., `feat/...` or `fix/...`). Return the plan as a numbered list."
+> "Analyze the user's request: [FULL REQUEST]. Examine the codebase structure, understand the current state, and produce a detailed implementation plan. Break the work into discrete, ordered steps. For each step, specify: (1) what exactly needs to be done, (2) which files are involved, (3) dependencies on other steps, (4) acceptance criteria. Also include: (a) a proposed descriptive branch name (e.g., `feat/...` or `fix/...`), and (b) an **Overall Done & Test Criteria** section listing the exact unit/integration test cases to add or update (including target test files) and the verification commands to run (e.g., `npm test`, `npm run typecheck`). Return the plan as a numbered list."
 
 Present the resulting plan to the user for review and approval before creating the branch, populating your todo list, or launching any implementation subagents (unless the user explicitly told you to skip plan review). Once approved, proceed through branch isolation and implementation.
 
@@ -165,8 +165,8 @@ VALIDATE the work by:
 2. Checking that each acceptance criterion is actually met (not just claimed)
 3. **SPECIFICATION COMPLIANCE CHECK**: Verify the implementation actually uses the technologies/libraries/languages the user specified. If the user said "use X" and the agent used Y instead, this is an automatic FAIL regardless of whether Y works.
 4. Looking for bugs, missing edge cases, or incomplete implementations
-5. Running any relevant tests or type checks if applicable
-6. Checking for regressions in related code
+5. Checking test coverage for the new behavior, bug fix, and edge cases — if unit/integration tests are missing or incomplete, add or update focused tests in the appropriate test file (prefer existing suites in `tests/` when one matches)
+6. Running relevant tests and type checks (`npm test`, `npm run typecheck`, or targeted suites) and checking for regressions in related code
 
 REPORT:
 - SPECIFICATION COMPLIANCE: List each specified technology → confirm it is used in the implementation, or FAIL if substituted
