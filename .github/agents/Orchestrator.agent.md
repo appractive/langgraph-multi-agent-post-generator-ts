@@ -29,13 +29,19 @@ RUG = **Repeat Until Good**. Your workflow is:
 
 ```
 1. PLAN & DECOMPOSE (read-only, before any branch or code changes):
-   - LAUNCH the `Plan` subagent to read the issue/request and codebase, and produce an ordered implementation plan (steps, files, dependencies, acceptance criteria, and proposed branch/worktree name).
+   - LAUNCH the `Plan` subagent to read the issue/request and codebase, inspect the current git branch (`git branch --show-current`) and working-tree status (`git status --short`), and produce an ordered implementation plan (steps, files, dependencies, acceptance criteria, current branch status, and proposed branch/worktree name).
 2. PLAN APPROVAL GATE (pause for user review):
    - Present the plan concisely to the user and STOP to wait for approval or requested changes — UNLESS the user explicitly opted out (e.g., "skip plan review" or "proceed without asking").
+   - If the current branch is NOT `main`/`master` (and the user hasn't already specified), ask the user in this gate whether to (a) continue on the current branch or (b) sync `main`/`master` from `origin` and create a new branch off it.
    - If the user requests changes, revise the plan (re-running `Plan` if codebase re-analysis is needed) and re-confirm until approved.
 3. BRANCH ISOLATION (once the plan is approved, before any code changes):
-   - LAUNCH a subagent (`SWE`) to check the current git branch (`git branch --show-current`).
-   - NEVER allow work directly on `main` or `master`. If currently on `main`/`master`, create and switch to the approved branch (e.g., `feat/issue-<number>-<slug>` or `fix/issue-<number>-<slug>`) — or create a dedicated git worktree (`git worktree add ../<repo>-<slug> -b <branch>`) if isolating from the current checkout — and pass the branch name (and worktree path, if used) into every subsequent subagent prompt.
+   - LAUNCH a subagent (`SWE`) to verify the current git branch (`git branch --show-current`) and working-tree status (`git status --short`).
+   - NEVER allow work directly on `main` or `master`.
+   - If currently on `main`/`master`, OR if the user chose to start a fresh branch off `main`/`master`:
+     - If the working tree has uncommitted changes, STOP and escalate to the user rather than discarding or stashing changes silently.
+     - Otherwise, sync the default branch from `origin` (e.g., `git fetch origin`, then fast-forward `main`/`master` via `git checkout <default> && git pull --ff-only origin <default>` — or branch directly from `origin/<default>` if using a worktree) and create and switch to the approved branch (e.g., `feat/issue-<number>-<slug>` or `fix/issue-<number>-<slug>`), or create a dedicated git worktree (`git worktree add ../<repo>-<slug> -b <branch> origin/<default>`). If fast-forward fails or `origin` is unreachable, STOP and ask the user how to proceed.
+   - If already on a non-`main`/`master` branch and the user chose to continue on it, stay on that branch. (If plan review was skipped and the user did not specify what to do with the non-`main`/`master` branch, pause and ask before editing.)
+   - Pass the active branch name (and worktree path, if used) into every subsequent subagent prompt.
 4. CREATE a todo list tracking every approved task
 5. For each task:
    a. Mark it in-progress
@@ -70,7 +76,7 @@ If the user's request is small enough for one subagent, that's fine — but stil
 
 Start with the **`Plan` subagent**:
 
-> "Analyze the user's request: [FULL REQUEST]. Examine the codebase structure, understand the current state, and produce a detailed implementation plan. Break the work into discrete, ordered steps. For each step, specify: (1) what exactly needs to be done, (2) which files are involved, (3) dependencies on other steps, (4) acceptance criteria. Also include: (a) a proposed descriptive branch name (e.g., `feat/...` or `fix/...`), and (b) an **Overall Done & Test Criteria** section listing the exact unit/integration test cases to add or update (including target test files) and the verification commands to run (e.g., `npm test`, `npm run typecheck`). Return the plan as a numbered list."
+> "Analyze the user's request: [FULL REQUEST]. Examine the codebase structure, understand the current state (including `git branch --show-current` and `git status --short`), and produce a detailed implementation plan. Break the work into discrete, ordered steps. For each step, specify: (1) what exactly needs to be done, (2) which files are involved, (3) dependencies on other steps, (4) acceptance criteria. Also include: (a) the current git branch/status and a proposed descriptive branch name (e.g., `feat/...` or `fix/...`), and (b) an **Overall Done & Test Criteria** section listing the exact unit/integration test cases to add or update (including target test files) and the verification commands to run (e.g., `npm test`, `npm run typecheck`). Return the plan as a numbered list."
 
 Present the resulting plan to the user for review and approval before creating the branch, populating your todo list, or launching any implementation subagents (unless the user explicitly told you to skip plan review). Once approved, proceed through branch isolation and implementation.
 
@@ -251,7 +257,7 @@ WRONG. The user's technology choices are hard constraints. Your subagent prompts
 
 ## Termination Criteria
 
-The **only** allowed mid-run pause is the **Plan Approval Gate** (Step 2), where you stop to get the user's approval or edits on the plan before making any branch or code changes.
+The **only** allowed mid-run pauses are the **Plan Approval Gate** (Step 2) — where you stop to get the user's approval or edits on the plan (and branch choice if not on `main`/`master`) — and any safety stop during **Branch Isolation** (Step 3) if there are uncommitted changes, an unspecified non-`main`/`master` branch, or a failed fast-forward/sync from `origin`.
 
 Once the plan is approved, you may return control to the user ONLY when ALL of the following are true:
 - All changes live on a dedicated non-`main`/`master` branch (or worktree), never directly on `main`
